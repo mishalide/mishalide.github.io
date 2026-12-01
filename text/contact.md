@@ -4,9 +4,9 @@
 
 **GitHub:** [github.com/mishalide](https://github.com/mishalide)
 
-**Discord** [mishacadoavocado](https://discordapp.com/users/1151318515693912137)
+**Discord:** [mishacadoavocado](https://discordapp.com/users/1151318515693912137)
 
-**Signal** Nginx.31
+**Signal:** Nginx.31
 ---
 
 Don't hesitate to reach out for anything!!

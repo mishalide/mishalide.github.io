@@ -15,6 +15,6 @@ Check out the skills page if you want some more details about what I can do for 
 ---
 
 Get in touch: 
-[Email](mailto:misha.a.golubev@example.com)
+[Email](mailto:misha.a.golubev@gmail.com)
 [Discord](https://discordapp.com/users/1151318515693912137)
 Signal: Nginx.31
