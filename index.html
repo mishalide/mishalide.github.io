@@ -310,7 +310,7 @@ body.site-mode #site-view { display:block; }
   <div class="cb-text">
     <div class="cb-title">Legally-required cookie banner</div>
     <div class="cb-body">
-      <p>This site doesn't use any cookies. Zero. None. Not even a crumb.</p>
+      <p>This site uses exactly one cookie, just to remember whether you picked the desktop or website view. No third-party cookies. No tracking. Not a single extra crumb.</p>
       <p>No data is sent anywhere. (<a href="https://en.wikipedia.org/wiki/Ursula_von_der_Leyen" target="_blank">Ursula von der Leyen</a> would be so proud.)</p>
       <p class="cb-credit">Banner inspired by <a href="https://posthog.com" target="_blank">PostHog</a> ♥</p>
     </div>
@@ -1151,12 +1151,23 @@ function dismissBoot() {
     if(boot.parentNode) boot.remove();
     const aboutApp = APPS.find(a => a.id === 'about');
     if (aboutApp) openApp(aboutApp);
-    setTimeout(showViewPrompt, 500);
+    if (!getViewPref()) setTimeout(showViewPrompt, 500); // only ask if they haven't chosen before
   }, 260);
 }
 document.addEventListener('keydown', dismissBoot);
+// ── Remembered view choice: one first-party cookie, nothing else ──
+function getViewPref() {
+  const m = document.cookie.match(/(?:^|;\s*)view=(site|desktop)/);
+  return m ? m[1] : null;
+}
+function setViewPref(v) {
+  document.cookie = `view=${v}; Max-Age=31536000; Path=/; SameSite=Lax` + (location.protocol === 'https:' ? '; Secure' : '');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  if (new URLSearchParams(location.search).get('view') === 'site') {
+  // an explicit ?view= in the URL wins over the saved choice
+  const urlView = new URLSearchParams(location.search).get('view');
+  if (urlView === 'site' || (!urlView && getViewPref() === 'site')) {
     document.getElementById('boot').remove();
     bootDone = 'dismissed';
     enterSiteView();
@@ -1194,8 +1205,8 @@ function showViewPrompt() {
   const onKey = e => { if (e.key === 'Escape') close(); };
   bd.addEventListener('click', e => { if (e.target === bd) close(); });
   bd.querySelector('.btn-close').onclick = close;
-  bd.querySelector('[data-act="keep"]').onclick = close;
-  bd.querySelector('[data-act="site"]').onclick = () => { close(); enterSiteView(); };
+  bd.querySelector('[data-act="keep"]').onclick = () => { setViewPref('desktop'); close(); };
+  bd.querySelector('[data-act="site"]').onclick = () => { setViewPref('site'); close(); enterSiteView(); };
   document.addEventListener('keydown', onKey);
   document.body.appendChild(bd);
   bd.querySelector('.vp-btn.primary').focus();
@@ -1241,6 +1252,7 @@ async function enterSiteView() {
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 }
 function exitSiteView() {
+  setViewPref('desktop');
   document.body.classList.remove('site-mode');
   history.replaceState(null, '', location.pathname);
   if (!Object.keys(openWindows).length) openAppById('about');
