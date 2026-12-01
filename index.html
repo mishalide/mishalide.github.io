@@ -57,6 +57,7 @@ body {
   border:1.5px solid var(--border); color:var(--text); cursor:pointer;
   font-size:10px; font-family:var(--mono); white-space:nowrap;
   display:flex; align-items:center; letter-spacing:.02em;
+  border-radius:8px;
 }
 .taskbar-btn:hover { background:var(--border2); }
 .taskbar-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -71,7 +72,7 @@ body {
   position:absolute;
   display:flex; flex-direction:column; align-items:center; gap:5px;
   width:82px; padding:8px 4px 6px; cursor:pointer; text-align:center;
-  border:1.5px solid transparent;
+  border:1.5px solid transparent; border-radius:12px;
 }
 .icon:hover { background:rgba(200,68,26,.07); border-color:rgba(200,68,26,.2); }
 .icon.selected { background:rgba(200,68,26,.13); border-color:var(--accent); }
@@ -82,63 +83,74 @@ body {
 .window {
   position:absolute; min-width:300px; min-height:200px;
   background:var(--win-body); border:1.5px solid var(--border);
-  box-shadow:3px 3px 0 var(--border2);
+  border-radius:14px;
+  box-shadow:0 4px 14px rgba(60,45,25,.08);
   display:flex; flex-direction:column; overflow:hidden;
+  animation: winPop .24s cubic-bezier(.2,1.35,.4,1);
 }
-.window.focused { z-index:1000; border-color:var(--text); box-shadow:4px 4px 0 rgba(40,32,20,.18); }
+.window.focused { z-index:1000; border-color:var(--text); box-shadow:5px 5px 0 #ecc9b8, 0 8px 22px rgba(60,45,25,.10); }
 .window.minimized { display:none; }
+.window.closing { animation: winOut .14s ease forwards; pointer-events:none; }
+@keyframes winPop { from { opacity:0; transform:scale(.94) translateY(6px); } to { opacity:1; transform:none; } }
+@keyframes winOut { to { opacity:0; transform:scale(.95) translateY(4px); } }
 .icon, .titlebar, .rh { touch-action:none; }
 .titlebar {
-  height:30px; background:var(--win-bar); border-bottom:1.5px solid var(--border);
+  height:34px; background:var(--win-bar); border-bottom:1.5px solid var(--border2);
   display:grid; grid-template-columns:auto 1fr auto;
   align-items:center; padding:0; cursor:move; flex-shrink:0;
+  transition:background .15s;
 }
-.titlebar-left {
-  display:flex; align-items:center; padding:0 8px; gap:5px;
-}
-.titlebar-icon {
-  font-size:13px; opacity:0.7; flex-shrink:0;
-}
+.titlebar-left { display:flex; align-items:center; padding:0 6px 0 12px; }
+.titlebar-icon { display:flex; flex-shrink:0; }
+.titlebar-icon img { width:16px; height:16px; object-fit:contain; border-radius:5px; }
 .titlebar-title {
-  font-family:var(--mono); font-size:11px; font-weight:500; color:var(--text);
+  font-family:var(--mono); font-size:11px; font-weight:500; color:var(--text-dim);
   text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   letter-spacing:.03em; padding:0 8px;
 }
-.win-btns { display:flex; flex-shrink:0; height:30px; }
+/* round "candy" buttons; symbols show on hover */
+.win-btns { display:flex; align-items:center; gap:7px; padding:0 12px 0 6px; flex-shrink:0; }
 .win-btn {
-  width:36px; height:30px; border:none; border-left:1px solid var(--border2);
-  background:transparent; cursor:pointer;
-  display:flex; align-items:center; justify-content:center;
-  font-size:11px; font-family:var(--mono); font-weight:500; color:var(--text-dim); line-height:1;
+  width:13px; height:13px; padding:0; border-radius:50%;
+  border:1px solid rgba(60,40,20,.15); background:var(--border2);
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-family:var(--mono); font-weight:600; line-height:1;
+  color:transparent; transition:transform .12s, background .15s;
 }
-.win-btn:hover { background:var(--border2); color:var(--text); }
-.win-btn.btn-close:hover { background:#c8441a; color:#fff; }
-/* focused state — subtle, not coloured titlebar */
-.window.focused .titlebar { background:var(--win-bar); border-bottom-color:var(--border); }
+.win-btn:hover { transform:scale(1.15); }
+.win-btns:hover .win-btn { color:rgba(70,35,20,.7); }
+.window.focused .btn-min,   .win-btns:hover .btn-min   { background:#f7c95c; }
+.window.focused .btn-max,   .win-btns:hover .btn-max   { background:#9dd497; }
+.window.focused .btn-close, .win-btns:hover .btn-close { background:#f2857a; }
+.window.focused .titlebar { background:#f8e7dc; border-bottom-color:#ecc9b8; }
 .window.focused .titlebar-title { color:var(--text); font-weight:600; }
-.window.focused .win-btn { color:var(--text); }
 
 .window-body {
   flex:1; padding:18px 20px; overflow:auto; color:var(--text);
   font-size:12px; line-height:1.75; font-family:var(--sans);
   user-select:text;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
 }
+.window-body::-webkit-scrollbar { width:8px; }
+.window-body::-webkit-scrollbar-thumb { background:var(--border); border-radius:8px; border:2px solid var(--win-body); }
 .window-body h1 { font-family:var(--mono); font-size:15px; font-weight:600; color:var(--accent); margin:0 0 10px; letter-spacing:.04em; }
 .window-body h2 { font-family:var(--mono); font-size:13px; font-weight:600; color:var(--text); margin:14px 0 6px; }
 .window-body h3 { font-family:var(--mono); font-size:12px; font-weight:600; color:var(--text); margin:10px 0 4px; }
 .window-body p  { color:var(--text-dim); margin:0 0 8px; }
 .window-body ul { padding-left:16px; color:var(--text-dim); margin:4px 0; }
 .window-body li { margin:2px 0; }
-.window-body hr { border:none; border-top:1px solid var(--border); margin:10px 0; }
+.window-body hr { border:none; border-top:1.5px dashed var(--border2); margin:12px 0; }
 .window-body strong { color:var(--text); font-weight:600; }
 .window-body em { color:var(--text-dim); font-style:italic; }
-.window-body code { font-family:var(--mono); font-size:10px; background:var(--bg2); padding:1px 4px; border-radius:2px; }
+.window-body code { font-family:var(--mono); font-size:10px; background:var(--bg2); padding:1px 5px; border-radius:5px; }
 .window-body a { color:var(--accent); }
 .win-statusbar {
-  height:20px; background:var(--win-bar); border-top:1px solid var(--border2);
-  display:flex; align-items:center; padding:0 8px;
+  height:22px; background:var(--win-bar); border-top:1px solid var(--border2);
+  display:flex; align-items:center; padding:0 12px;
   font-family:var(--mono); font-size:9px; color:var(--text-dim); flex-shrink:0; gap:16px;
 }
+.win-statusbar .status-ok { display:flex; align-items:center; gap:5px; }
+.win-statusbar .status-ok::before { content:''; width:6px; height:6px; border-radius:50%; background:#7cc576; }
 /* Resize edges and corners */
 .rh { position:absolute; }
 .rh-n  { top:-4px;    left:8px;    right:8px;  height:8px;  cursor:n-resize; }
@@ -148,11 +160,11 @@ body {
 .rh-nw { top:-4px;    left:-4px;   width:12px; height:12px; cursor:nw-resize; }
 .rh-ne { top:-4px;    right:-4px;  width:12px; height:12px; cursor:ne-resize; }
 .rh-sw { bottom:-4px; left:-4px;   width:12px; height:12px; cursor:sw-resize; }
-.rh-se { bottom:-4px; right:-4px;  width:12px; height:12px; cursor:se-resize; }
-/* Visual grip dot in bottom-right */
+.rh-se { bottom:-4px; right:-4px;  width:16px; height:16px; cursor:se-resize; }
+/* little rounded grip in the bottom-right */
 .rh-se::after {
-  content:''; position:absolute; right:4px; bottom:4px;
-  width:8px; height:8px;
+  content:''; position:absolute; right:7px; bottom:7px;
+  width:7px; height:7px; border-bottom-right-radius:4px;
   border-right:2px solid var(--border); border-bottom:2px solid var(--border);
 }
 /* Cookie banner */
@@ -167,7 +179,7 @@ body {
   font-family:var(--sans); font-size:14px; color:var(--text);
   animation: cookieSlideIn 0.3s ease;
   overflow:hidden;
-  border-radius:6px;
+  border-radius:14px;
 }
 @keyframes cookieSlideIn {
   from { opacity:0; transform:translateY(16px); }
@@ -197,19 +209,19 @@ body {
   background:transparent; border:1.5px solid var(--border2);
   cursor:pointer; display:flex; align-items:center; justify-content:center;
   color:var(--text-dim); font-size:16px; font-family:var(--mono);
-  transition:background .1s, color .1s; border-radius:3px;
+  transition:background .1s, color .1s; border-radius:50%;
 }
 #cookie-banner .cb-dismiss:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
 #cookie-banner .cb-ursula {
   flex-shrink:0; width:145px;
   display:flex; align-items:flex-end; justify-content:center;
   margin:-18px -18px -18px 0;
-  overflow:hidden; border-radius:0 6px 6px 0;
+  overflow:hidden; border-radius:0 14px 14px 0;
 }
 #cookie-banner .cb-ursula img {
   width:160px; display:block;
   object-fit:cover; object-position:top center;
-  border-radius:0 6px 6px 0;
+  border-radius:0 14px 14px 0;
 }
 #cookie-banner .cb-credit {
   font-size:11px; color:var(--text-dim); margin-top:8px; font-family:var(--mono);
@@ -243,7 +255,7 @@ body {
 #view-prompt .vp-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
 .vp-btn {
   font-family:var(--mono); font-size:11px; letter-spacing:.04em;
-  padding:7px 14px; cursor:pointer; border:1.5px solid var(--border);
+  padding:7px 14px; cursor:pointer; border:1.5px solid var(--border); border-radius:9px;
   background:var(--win-bar); color:var(--text);
 }
 .vp-btn:hover { background:var(--border2); }
@@ -310,7 +322,7 @@ body.site-mode #site-view { display:block; }
   <div class="cb-text">
     <div class="cb-title">Legally-required cookie banner</div>
     <div class="cb-body">
-      <p>This site uses exactly one cookie, just to remember whether you picked the desktop or website view. No third-party cookies. No tracking. Not a single extra crumb.</p>
+      <p>This website only uses first-party cookies. No third-party cookies, no tracking.</p>
       <p>No data is sent anywhere. (<a href="https://en.wikipedia.org/wiki/Ursula_von_der_Leyen" target="_blank">Ursula von der Leyen</a> would be so proud.)</p>
       <p class="cb-credit">Banner inspired by <a href="https://posthog.com" target="_blank">PostHog</a> ♥</p>
     </div>
@@ -589,10 +601,9 @@ function openApp(app) {
   win.innerHTML = `
     <div class="titlebar">
       <div class="titlebar-left">
-        <span class="titlebar-icon"><img src="${app.img}" style="width:14px;height:14px;object-fit:contain;border-radius:3px;vertical-align:middle;opacity:0.85"></span>
-        <span style="font-family:var(--mono);font-size:9px;color:var(--text-dim);">&#8964;</span>
+        <span class="titlebar-icon"><img src="${app.img}" alt=""></span>
       </div>
-      <span class="titlebar-title">${app.label} &#8964;</span>
+      <span class="titlebar-title">${app.label}</span>
       <div class="win-btns">
         <button class="win-btn btn-min"  title="Minimise">&#8211;</button>
         <button class="win-btn btn-max"  title="Maximise">&#9633;</button>
@@ -600,7 +611,7 @@ function openApp(app) {
       </div>
     </div>
     ${termBody}
-    <div class="win-statusbar"><span>${app.label}</span><span>READY</span></div>
+    <div class="win-statusbar"><span>${app.label}</span><span class="status-ok">ready</span></div>
     <div class="rh rh-n"  data-dir="n"></div>
     <div class="rh rh-s"  data-dir="s"></div>
     <div class="rh rh-e"  data-dir="e"></div>
@@ -641,7 +652,9 @@ function focusWindow(win, id) {
 }
 function closeWindow(id) {
   if (id === 'camera') stopCam(); // don't leave the webcam light on
-  openWindows[id]?.remove(); delete openWindows[id]; delete maxState[id];
+  const win = openWindows[id];
+  if (win) { win.classList.add('closing'); setTimeout(() => win.remove(), 140); }
+  delete openWindows[id]; delete maxState[id];
   document.querySelector(`.taskbar-btn[data-id="${id}"]`)?.remove();
 }
 function minimizeWindow(id) {
@@ -1184,7 +1197,7 @@ function showViewPrompt() {
   bd.innerHTML = `
     <div id="view-prompt" class="window focused" role="dialog" aria-modal="true" aria-labelledby="vp-title">
       <div class="titlebar">
-        <div class="titlebar-left"><span class="titlebar-icon"><img src="${IMG_Safari}" style="width:14px;height:14px;object-fit:contain;border-radius:3px;vertical-align:middle;opacity:0.85" alt=""></span></div>
+        <div class="titlebar-left"><span class="titlebar-icon"><img src="${IMG_Safari}" alt=""></span></div>
         <span class="titlebar-title">display.app</span>
         <div class="win-btns"><button class="win-btn btn-close" title="Close" aria-label="Close">&#215;</button></div>
       </div>
